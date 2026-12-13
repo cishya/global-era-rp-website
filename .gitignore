@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Local secrets & environment variables
+.env
+.env.*
+!.env.example
+.dev.vars
+!.dev.vars.example
+.wrangler/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
