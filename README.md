@@ -2,10 +2,10 @@
 
 Official multilingual website, Citizen portal, Web Shop, Checkout/Webhook system, Bort Studios Staff Administration Dashboard (`/admin`), and Website-to-Game Server Fulfillment Queue for **Global Era Roleplay (Bort Studios)**.
 
-> **Current Release Posture:**
+> **Current Release & Deployment Posture:**
+> - **Deployment Status:** Engineered for single-origin **Cloudflare Workers + Static Assets + D1**. No live production site or custom domain is published yet (remote D1 `database_id` and DNS routing remain **TODO** in [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md); zero sensitive internal API links are exposed).
 > - **Payments:** Placeholder D1 storefront active; **live payments remain disabled** (`LIVE_PAYMENTS_ENABLED="false"`, `PAYMENT_PROVIDER="unconfigured"` in [wrangler.jsonc](./wrangler.jsonc)) until a payment provider is chosen and integrated.
 > - **Game Server Fulfillment:** Website-side S2S API and queue exist in code and migrations, and remain **disabled by default** (`GAME_INTEGRATION_ENABLED="false"`) until configured and verified with Bort Studios game developers.
-> - **Production Cloudflare Provisioning:** Remote D1 `database_id`, live Worker deployment, and custom DNS domain routing remain **TODO** (see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)).
 
 ---
 
@@ -18,6 +18,25 @@ Official multilingual website, Citizen portal, Web Shop, Checkout/Webhook system
 | [docs/GAME_INTEGRATION.md](./docs/GAME_INTEGRATION.md) | S2S game-server fulfillment protocol, HMAC signing, idempotency, retries, and Bort Studios game developer checklist |
 | [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Cloudflare Workers & D1 setup, migrations, secrets, domain/hosting **TODOs**, maintenance, and testing workflows |
 | [docs/SECURITY.md](./docs/SECURITY.md) | Auth, TOTP MFA, RBAC, webhook verification, S2S replay protection, rate limits, secrets, and D1 backup procedures |
+
+---
+
+## Screenshots & Previews
+
+| Landing & Closed Beta Overview | World Districts & Navigation |
+|---|---|
+| ![Hero & Beta Overview](./docs/previews/hero.png) | ![World Districts](./docs/previews/world.png) |
+
+| Web Shop Storefront Preview | Citizen Profile Settings & Security |
+|---|---|
+| ![Web Shop Storefront](./docs/previews/shop.png) | ![Citizen Profile Settings](./docs/previews/profile-settings.png) |
+
+<details>
+<summary>Footer & Bort Studios Attribution Preview</summary>
+
+![Footer & Bort Studios Lockup](./docs/previews/footer.png)
+
+</details>
 
 ---
 
@@ -145,10 +164,10 @@ Local development uses `.dev.vars` (gitignored; copy from [.dev.vars.example](./
 - **Option 1 — Git Clone (Recommended):**
   ```bash
   # HTTPS
-  git clone https://github.com/<your-org>/global-era-rp.git
+  git clone https://github.com/cishya/global-era-rp-website.git
   # Or SSH
-  git clone git@github.com:<your-org>/global-era-rp.git
-  cd global-era-rp
+  git clone git@github.com:cishya/global-era-rp-website.git
+  cd global-era-rp-website
   ```
 - **Option 2 — GitHub ZIP Download:**
   Open your private GitHub repository -> click **Code** -> **Download ZIP**, extract locally, then open a terminal inside the extracted folder.

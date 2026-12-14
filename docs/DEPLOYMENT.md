@@ -28,7 +28,7 @@ Available scripts in [package.json](../package.json):
 - **`npm run build`**: Type-checks both frontend (`tsconfig.json`) and Worker (`tsconfig.worker.json`), then builds production assets into `dist/`.
 - **`npm run start`**: Launches `wrangler dev --port 4173` serving the compiled `./dist` frontend alongside `/api/*` Worker routes and local D1 (`run npm run build` first).
 - **`npm run deploy:dry-run`**: Runs `npm run build` followed by `wrangler deploy --dry-run --outdir .wrangler/dry-run` to validate the full production bundle without publishing.
-- **`npm run verify`**: Runs `npm run typecheck`, `npm test` (`16` Miniflare + D1 automated tests), and `npm run deploy:dry-run` end-to-end.
+- **`npm run verify`**: Runs `npm run typecheck`, `npm test` (`17` Miniflare + D1 automated tests), and `npm run deploy:dry-run` end-to-end.
 - **`npm run db:migrate:local` / `npm run db:migrate:remote`**: Applies SQL migrations locally or to remote production D1.
 
 ---
