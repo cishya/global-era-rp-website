@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { SITE_CONFIG } from '../config/site';
 import { useLanguage } from '../context/LanguageContext';
 import { BrandMark } from './BrandMark';
 import { SocialIcon } from './Icons';
+import type { AppRoute } from './Navbar';
 import { PressKitModal } from './PressKitModal';
+import { StudioMark } from './StudioMark';
 
-export function Footer() {
+interface FooterProps {
+  currentRoute?: AppRoute;
+  onNavigate?: (route: AppRoute, sectionId?: string) => void;
+}
+
+export function Footer({ currentRoute = 'home', onNavigate }: FooterProps) {
   const { t } = useLanguage();
   const [pressOpen, setPressOpen] = useState(false);
+
+  const handleSectionClick = (e: MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    if (currentRoute !== 'home' && onNavigate) {
+      e.preventDefault();
+      onNavigate('home', sectionId);
+    }
+  };
 
   return (
     <>
@@ -19,6 +33,25 @@ export function Footer() {
               <p className="max-w-sm text-sm text-slate-400 leading-relaxed">
                 {t.footer.description}
               </p>
+
+              <div className="inline-flex items-center gap-4 rounded-xl border border-white/[0.08] bg-[#0b0e14] px-4 py-3">
+                <StudioMark
+                  variant="lockup"
+                  className="h-14 w-auto"
+                  alt="Bort Studios official logo"
+                />
+                <div className="border-l border-white/10 pl-4 space-y-0.5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                    Developed &amp; Published By
+                  </p>
+                  <p className="text-sm font-bold text-white">
+                    {SITE_CONFIG.studio.name}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    {SITE_CONFIG.studio.tagline}
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="md:col-span-3 space-y-3">
@@ -27,38 +60,71 @@ export function Footer() {
               </p>
               <ul className="space-y-2 text-sm text-slate-300">
                 <li>
-                  <a href="#overview" className="hover:text-[#fde047] transition-colors">
+                  <a
+                    href={currentRoute === 'home' ? '#overview' : '/#overview'}
+                    onClick={(e) => handleSectionClick(e, 'overview')}
+                    className="hover:text-[#fde047] transition-colors"
+                  >
                     {t.nav.overview}
                   </a>
                 </li>
                 <li>
-                  <a href="#trailer" className="hover:text-[#fde047] transition-colors">
+                  <a
+                    href={currentRoute === 'home' ? '#trailer' : '/#trailer'}
+                    onClick={(e) => handleSectionClick(e, 'trailer')}
+                    className="hover:text-[#fde047] transition-colors"
+                  >
                     {t.nav.trailer}
                   </a>
                 </li>
                 <li>
-                  <a href="#pillars" className="hover:text-[#fde047] transition-colors">
+                  <a
+                    href={currentRoute === 'home' ? '#pillars' : '/#pillars'}
+                    onClick={(e) => handleSectionClick(e, 'pillars')}
+                    className="hover:text-[#fde047] transition-colors"
+                  >
                     {t.nav.world}
                   </a>
                 </li>
                 <li>
-                  <a href="#devblog" className="hover:text-[#fde047] transition-colors">
+                  <a
+                    href={currentRoute === 'home' ? '#devblog' : '/#devblog'}
+                    onClick={(e) => handleSectionClick(e, 'devblog')}
+                    className="hover:text-[#fde047] transition-colors"
+                  >
                     {t.nav.devBlog}
                   </a>
                 </li>
                 <li>
-                  <a href="#beta" className="hover:text-[#fde047] transition-colors">
+                  <a
+                    href={currentRoute === 'home' ? '#beta' : '/#beta'}
+                    onClick={(e) => handleSectionClick(e, 'beta')}
+                    className="hover:text-[#fde047] transition-colors"
+                  >
                     {t.nav.betaTest}
                   </a>
                 </li>
                 <li>
-                  <a href="#rules" className="hover:text-[#fde047] transition-colors">
-                    {t.nav.rules}
+                  <a
+                    href={currentRoute === 'home' ? '#channels' : '/#channels'}
+                    onClick={(e) => handleSectionClick(e, 'channels')}
+                    className="hover:text-[#fde047] transition-colors"
+                  >
+                    {t.nav.channels}
                   </a>
                 </li>
                 <li>
-                  <a href="#channels" className="hover:text-[#fde047] transition-colors">
-                    {t.nav.channels}
+                  <a
+                    href="/shop"
+                    onClick={(e) => {
+                      if (onNavigate) {
+                        e.preventDefault();
+                        onNavigate('shop');
+                      }
+                    }}
+                    className="hover:text-[#fde047] transition-colors"
+                  >
+                    {t.nav.shop}
                   </a>
                 </li>
                 <li>
@@ -101,7 +167,8 @@ export function Footer() {
 
           <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
             <p>
-              &copy; {new Date().getFullYear()} {SITE_CONFIG.brand.name}. {t.footer.rights}
+              &copy; {new Date().getFullYear()} {SITE_CONFIG.brand.name} &bull;{' '}
+              {SITE_CONFIG.studio.name}. {t.footer.rights}
             </p>
             <p className="leading-relaxed">{t.footer.communityLine}</p>
           </div>

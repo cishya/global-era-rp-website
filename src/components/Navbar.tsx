@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   Globe,
+  History,
   LogIn,
   LogOut,
   Menu,
+  ShieldCheck,
+  ShoppingBag,
   User,
   UserPlus,
   X,
@@ -15,13 +18,27 @@ import { LANGUAGES } from '../i18n/translations';
 import type { CitizenUser } from './AuthModal';
 import { BrandMark } from './BrandMark';
 
+export type AppRoute = 'home' | 'shop' | 'checkout' | 'orders' | 'order-detail' | 'admin';
+
 interface NavbarProps {
   user: CitizenUser | null;
+  currentRoute: AppRoute;
+  cartCount: number;
+  onNavigate: (route: AppRoute, sectionId?: string) => void;
+  onOpenCart: () => void;
   onOpenAuth: (mode: 'login' | 'signup') => void;
   onSignOut: () => void;
 }
 
-export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
+export function Navbar({
+  user,
+  currentRoute,
+  cartCount,
+  onNavigate,
+  onOpenCart,
+  onOpenAuth,
+  onSignOut,
+}: NavbarProps) {
   const { lang, setLang, t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -38,7 +55,6 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
     { id: 'pillars', label: t.nav.world, href: '#pillars' },
     { id: 'devblog', label: t.nav.devBlog, href: '#devblog' },
     { id: 'beta', label: t.nav.betaTest, href: '#beta' },
-    { id: 'rules', label: t.nav.rules, href: '#rules' },
     { id: 'channels', label: t.nav.channels, href: '#channels' },
   ];
 
@@ -63,27 +79,60 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    const ids = ['overview', 'trailer', 'pillars', 'devblog', 'beta', 'rules', 'channels'];
-    const sections = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (sections.length === 0) return;
+    if (currentRoute !== 'home') return;
+    const ids = ['overview', 'trailer', 'pillars', 'devblog', 'beta', 'channels'] as const;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
+    let rafId = 0;
+    const updateActiveSection = () => {
+      rafId = 0;
+      const sections = ids
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => el !== null);
+      if (sections.length === 0) return;
+
+      const scrollTop =
+        window.scrollY ||
+        document.documentElement.scrollTop ||
+        document.body.scrollTop ||
+        0;
+      const docHeight = Math.max(
+        document.documentElement.scrollHeight,
+        document.body.scrollHeight
+      );
+      if (scrollTop > 0 && window.innerHeight + Math.ceil(scrollTop) >= docHeight - 24) {
+        setActiveId(sections[sections.length - 1].id);
+        return;
+      }
+
+      const anchorY = Math.min(Math.max(120, Math.round(window.innerHeight * 0.28)), 260);
+      let currentId = sections[0].id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= anchorY) {
+          currentId = sec.id;
+        } else {
+          break;
         }
-      },
-      { rootMargin: '-30% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
+      }
+      setActiveId(currentId);
+    };
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    document.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      document.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [currentRoute]);
 
   useEffect(() => {
     if (!mobileOpen && !langOpen && !accountOpen) return;
@@ -127,11 +176,15 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
         <div className="flex h-16 sm:h-20 items-center justify-between gap-2 sm:gap-3">
           {/* Brand Lockup */}
           <a
-            href="#overview"
-            onClick={() => {
+            href={currentRoute === 'home' ? '#overview' : '/'}
+            onClick={(e) => {
               setMobileOpen(false);
               setLangOpen(false);
               setAccountOpen(false);
+              if (currentRoute !== 'home') {
+                e.preventDefault();
+                onNavigate('home');
+              }
             }}
             className="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c518] rounded-lg"
             aria-label="Global Era Roleplay home"
@@ -140,14 +193,20 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
           </a>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-5" aria-label="Primary navigation">
+          <nav className="hidden lg:flex items-center gap-2 xl:gap-5" aria-label="Primary navigation">
             {navLinks.map((item) => {
-              const isActive = activeId === item.id;
+              const isActive = currentRoute === 'home' && activeId === item.id;
               return (
                 <a
                   key={item.href}
-                  href={item.href}
-                  className={`text-sm font-medium whitespace-nowrap transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#f5c518] after:transition-all ${
+                  href={currentRoute === 'home' ? item.href : `/#${item.id}`}
+                  onClick={(e) => {
+                    if (currentRoute !== 'home') {
+                      e.preventDefault();
+                      onNavigate('home', item.id);
+                    }
+                  }}
+                  className={`text-xs xl:text-sm font-medium whitespace-nowrap transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#f5c518] after:transition-all ${
                     isActive
                       ? 'text-white after:w-full'
                       : 'text-slate-300 hover:text-white after:w-0 hover:after:w-full'
@@ -157,10 +216,49 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
                 </a>
               );
             })}
+            <a
+              href="/shop"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileOpen(false);
+                setLangOpen(false);
+                setAccountOpen(false);
+                onNavigate('shop');
+              }}
+              aria-current={currentRoute === 'shop' ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#f5c518] after:transition-all ${
+                currentRoute !== 'home'
+                  ? 'text-[#fde047] after:w-full'
+                  : 'text-slate-200 hover:text-[#fde047] after:w-0 hover:after:w-full'
+              }`}
+            >
+              <ShoppingBag className="w-3.5 h-3.5 text-[#fde047]" />
+              <span>{t.nav.shop}</span>
+            </a>
           </nav>
 
-          {/* Right Controls: Language Switcher + Account (Mobile & Desktop) + Mobile Menu */}
+          {/* Right Controls: Cart (when active/populated) + Language Switcher + Account + Mobile Menu */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {user && (currentRoute === 'shop' || cartCount > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLangOpen(false);
+                  setAccountOpen(false);
+                  setMobileOpen(false);
+                  onOpenCart();
+                }}
+                aria-label={`${t.nav.shop} (${cartCount})`}
+                className="relative inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-lg border border-[#f5c518]/35 bg-[#f5c518]/10 px-2.5 sm:px-3 text-xs font-semibold text-[#fde047] hover:bg-[#f5c518]/18 cursor-pointer transition-colors"
+              >
+                <ShoppingBag className="w-4 h-4 shrink-0" />
+                {cartCount > 0 && (
+                  <span className="font-mono text-[11px] font-bold">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+            )}
             {/* Language Choice Button — visible on BOTH Mobile and Desktop */}
             <div className="relative" ref={langMenuRef}>
               <button
@@ -236,7 +334,7 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
                 }`}
               >
                 <User className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline max-w-[100px] truncate">
+                <span className="hidden sm:inline lg:hidden xl:inline max-w-[100px] truncate">
                   {user ? `@${user.username}` : t.nav.account}
                 </span>
                 <ChevronDown
@@ -317,6 +415,36 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
                         </p>
                       </div>
 
+                      <a
+                        href="/orders"
+                        role="menuitem"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setAccountOpen(false);
+                          onNavigate('orders');
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/[0.06] hover:text-[#fde047] cursor-pointer transition-colors"
+                      >
+                        <History className="w-4 h-4 text-[#fde047]" />
+                        <span>{t.nav.ordersProfile}</span>
+                      </a>
+
+                      {user.staffRole && (
+                        <a
+                          href="/admin"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setAccountOpen(false);
+                            onNavigate('admin');
+                          }}
+                          className="mt-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-semibold text-[#fde047] hover:bg-[#f5c518]/12 cursor-pointer transition-colors"
+                        >
+                          <ShieldCheck className="w-4 h-4 text-[#fde047]" />
+                          <span>{t.nav.adminDashboard}</span>
+                        </a>
+                      )}
+
                       <button
                         type="button"
                         role="menuitem"
@@ -324,7 +452,7 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
                           setAccountOpen(false);
                           onSignOut();
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/[0.06] hover:text-white cursor-pointer transition-colors"
+                        className="mt-0.5 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/[0.06] hover:text-white cursor-pointer transition-colors"
                       >
                         <LogOut className="w-4 h-4 text-slate-400" />
                         <span>{t.nav.signOut}</span>
@@ -373,10 +501,16 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
             {navLinks.map((item) => (
               <a
                 key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
+                href={currentRoute === 'home' ? item.href : `/#${item.id}`}
+                onClick={(e) => {
+                  setMobileOpen(false);
+                  if (currentRoute !== 'home') {
+                    e.preventDefault();
+                    onNavigate('home', item.id);
+                  }
+                }}
                 className={`flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium transition-colors ${
-                  activeId === item.id
+                  currentRoute === 'home' && activeId === item.id
                     ? 'bg-white/[0.06] text-[#fde047]'
                     : 'text-slate-200 hover:bg-white/5 hover:text-[#fde047]'
                 }`}
@@ -384,6 +518,30 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
                 {item.label}
               </a>
             ))}
+            <a
+              href="/shop"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileOpen(false);
+                onNavigate('shop');
+              }}
+              aria-current={currentRoute === 'shop' ? 'page' : undefined}
+              className={`flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-semibold transition-colors ${
+                currentRoute === 'shop'
+                  ? 'bg-[#f5c518]/15 text-[#fde047] border border-[#f5c518]/35'
+                  : 'text-[#fde047] hover:bg-white/5'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4" />
+                <span>{t.nav.shop}</span>
+              </span>
+              {cartCount > 0 && (
+                <span className="rounded-full bg-[#f5c518] px-2 py-0.5 font-mono text-xs font-bold text-[#07080b]">
+                  {cartCount}
+                </span>
+              )}
+            </a>
           </nav>
 
           <div className="mt-4 pt-4 border-t border-white/10">
@@ -413,21 +571,47 @@ export function Navbar({ user, onOpenAuth, onSignOut }: NavbarProps) {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center justify-between rounded-xl border border-[#f5c518]/30 bg-[#f5c518]/10 px-4 py-2.5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#fde047]">
-                  <User className="w-4 h-4" />
-                  <span>@{user.username}</span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between rounded-xl border border-[#f5c518]/30 bg-[#f5c518]/10 px-4 py-2.5">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#fde047]">
+                    <User className="w-4 h-4" />
+                    <span>@{user.username}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSignOut();
+                      setMobileOpen(false);
+                    }}
+                    className="text-xs font-semibold text-slate-200 underline underline-offset-4 cursor-pointer"
+                  >
+                    {t.nav.signOut}
+                  </button>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    onSignOut();
                     setMobileOpen(false);
+                    onNavigate('orders');
                   }}
-                  className="text-xs font-semibold text-slate-200 underline underline-offset-4 cursor-pointer"
+                  className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 text-sm font-semibold text-white cursor-pointer"
                 >
-                  {t.nav.signOut}
+                  <History className="w-4 h-4 text-[#fde047]" />
+                  <span>{t.nav.ordersProfile}</span>
                 </button>
+                {user.staffRole && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onNavigate('admin');
+                    }}
+                    className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[#f5c518]/40 bg-[#f5c518]/12 px-4 text-sm font-bold text-[#fde047] cursor-pointer"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>{t.nav.adminDashboard}</span>
+                  </button>
+                )}
               </div>
             )}
           </div>

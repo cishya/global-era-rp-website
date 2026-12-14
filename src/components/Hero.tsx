@@ -2,12 +2,14 @@ import { ArrowRight, CheckCircle2, ChevronDown, Play, Sparkles } from 'lucide-re
 import { SITE_CONFIG } from '../config/site';
 import { useLanguage } from '../context/LanguageContext';
 import { SocialIcon } from './Icons';
+import { StudioMark } from './StudioMark';
 
 interface HeroProps {
   onOpenAuth: (mode: 'login' | 'signup') => void;
+  betaPillOverride?: string;
 }
 
-export function Hero({ onOpenAuth }: HeroProps) {
+export function Hero({ onOpenAuth, betaPillOverride }: HeroProps) {
   const { t } = useLanguage();
   const discord = SITE_CONFIG.socials.find((s) => s.id === 'discord')!;
 
@@ -34,18 +36,27 @@ export function Hero({ onOpenAuth }: HeroProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Hero Narrative */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f5c518]/35 bg-[#0d1017]/85 backdrop-blur-md px-3.5 py-1.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f5c518] opacity-80" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#f5c518]" />
-              </span>
-              <span className="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#fde047]">
-                {t.hero.betaPill}
-              </span>
-              <span className="text-slate-600">&bull;</span>
-              <span className="font-mono text-[11px] sm:text-xs tracking-wider uppercase text-slate-200">
-                {t.hero.platformLabel}
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#f5c518]/35 bg-[#0d1017]/85 backdrop-blur-md px-3.5 py-1.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f5c518] opacity-80" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#f5c518]" />
+                </span>
+                <span className="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.14em] uppercase text-[#fde047]">
+                  {betaPillOverride || t.hero.betaPill}
+                </span>
+                <span className="text-slate-600">&bull;</span>
+                <span className="font-mono text-[11px] sm:text-xs tracking-wider uppercase text-slate-200">
+                  {t.hero.platformLabel}
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#0d1017]/85 backdrop-blur-md px-3 py-1.5">
+                <StudioMark variant="mark" className="h-4 w-4 shrink-0" alt="Bort Studios emblem" />
+                <span className="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-slate-200">
+                  {SITE_CONFIG.studio.name}
+                </span>
+              </div>
             </div>
 
             <div className="space-y-3">

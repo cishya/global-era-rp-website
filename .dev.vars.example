@@ -1,0 +1,20 @@
+# Local development secrets & flags template for Global Era RP Worker
+# Copy to .dev.vars for local testing only. NEVER commit .dev.vars or real secrets.
+# For production deployments, store secrets via: npx wrangler secret put <KEY>
+
+SESSION_SECRET=replace-with-local-random-secret
+PAYMENT_WEBHOOK_SECRET=replace-with-local-sandbox-webhook-secret
+PAYMENT_PROVIDER=sandbox
+LIVE_PAYMENTS_ENABLED=false
+SANDBOX_MODE=true
+# Optional comma-separated lowercase emails to auto-assign initial Owner staff role locally
+ADMIN_BOOTSTRAP_EMAILS=
+
+# Server-to-Server Game Integration (keep disabled until configured & tested with Bort Studios developers)
+GAME_INTEGRATION_ENABLED=false
+GAME_SERVER_HMAC_SECRET=
+GAME_SERVER_HMAC_SECRET_NEXT=
+GAME_SERVER_KEY_ID=gs_key_v1
+
+# Optional comma-separated additional allowed HTTPS origins (same-origin is always allowed)
+ALLOWED_ORIGINS=

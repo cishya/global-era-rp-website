@@ -2,22 +2,24 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Info, ShieldAlert, X } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  apiLogin,
+  apiRegister,
+  type ApiCitizenUser,
+  type ApiPlayerProfile,
+} from '../lib/api';
 import { SocialIcon } from './Icons';
 
-export interface CitizenUser {
-  username: string;
-  email: string;
-  platform: 'Mobile' | 'PC' | 'Mobile / PC';
-}
+export type CitizenUser = ApiCitizenUser;
 
 interface AuthModalProps {
   open: boolean;
   initialMode: 'login' | 'signup';
   onClose: () => void;
-  onAuthenticated: (user: CitizenUser) => void;
+  onAuthenticated: (user: CitizenUser, profile?: ApiPlayerProfile | null) => void;
 }
 
-const ACCOUNTS_KEY = 'ge_rp_accounts';
+const LEGACY_ACCOUNTS_KEY = 'ge_rp_accounts';
 
 export function AuthModal({
   open,
@@ -28,19 +30,33 @@ export function AuthModal({
   const { t } = useLanguage();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [username, setUsername] = useState('');
+  const [externalPlayerId, setExternalPlayerId] = useState('');
   const [email, setEmail] = useState('');
   const [platform, setPlatform] = useState<CitizenUser['platform']>('Mobile / PC');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successUser, setSuccessUser] = useState<CitizenUser | null>(null);
+  const [successPlayerId, setSuccessPlayerId] = useState<string | null>(null);
 
   const discord = SITE_CONFIG.socials.find((s) => s.id === 'discord')!;
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem(LEGACY_ACCOUNTS_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   useEffect(() => {
     if (open) {
       setMode(initialMode);
       setError('');
+      setSubmitting(false);
       setSuccessUser(null);
+      setSuccessPlayerId(null);
+      setPassword('');
     }
   }, [open, initialMode]);
 
@@ -55,64 +71,64 @@ export function AuthModal({
 
   if (!open) return null;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
     const cleanUsername = username.trim();
+    const cleanPlayerId = externalPlayerId.trim();
 
     if (mode === 'signup' && cleanUsername.length < 2) {
       setError('Please enter a username (at least 2 characters).');
+      return;
+    }
+    if (
+      mode === 'signup' &&
+      (cleanPlayerId.length < 3 ||
+        cleanPlayerId.length > 64 ||
+        !/^[A-Za-z0-9_.:#-]+$/.test(cleanPlayerId))
+    ) {
+      setError(t.auth.playerIdError);
       return;
     }
     if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
       setError('Please enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    const minPass = mode === 'signup' ? 8 : 6;
+    if (password.length < minPass) {
+      setError(`Password must be at least ${minPass} characters.`);
       return;
     }
 
     setError('');
+    setSubmitting(true);
 
     try {
-      const raw = localStorage.getItem(ACCOUNTS_KEY);
-      const saved: Record<string, { username: string; email: string; platform: CitizenUser['platform']; password: string }> =
-        raw ? JSON.parse(raw) : {};
-
       if (mode === 'login') {
-        const existing = saved[cleanEmail];
-        if (!existing || existing.password !== password) {
-          setError('Invalid email or password, or create a new Pre-Beta account in Sign Up.');
-          return;
-        }
-        const user: CitizenUser = {
-          username: existing.username,
-          email: existing.email,
-          platform: existing.platform,
-        };
-        onAuthenticated(user);
-        setSuccessUser(user);
-        return;
+        const res = await apiLogin({ email: cleanEmail, password });
+        onAuthenticated(res.user, res.profile);
+        setSuccessUser(res.user);
+        setSuccessPlayerId(res.profile?.externalPlayerId ?? null);
+      } else {
+        const res = await apiRegister({
+          username: cleanUsername,
+          email: cleanEmail,
+          externalPlayerId: cleanPlayerId,
+          password,
+          platform,
+        });
+        onAuthenticated(res.user, res.profile);
+        setSuccessUser(res.user);
+        setSuccessPlayerId(res.profile?.externalPlayerId ?? cleanPlayerId);
       }
-
-      const newUser: CitizenUser = {
-        username: cleanUsername,
-        email: cleanEmail,
-        platform,
-      };
-      saved[cleanEmail] = { ...newUser, password };
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(saved));
-      onAuthenticated(newUser);
-      setSuccessUser(newUser);
-    } catch {
-      const fallbackUser: CitizenUser = {
-        username: cleanUsername || cleanEmail.split('@')[0],
-        email: cleanEmail,
-        platform,
-      };
-      onAuthenticated(fallbackUser);
-      setSuccessUser(fallbackUser);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to authenticate right now. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -202,6 +218,30 @@ export function AuthModal({
                 </div>
               )}
 
+              {mode === 'signup' && (
+                <div>
+                  <label
+                    htmlFor="auth-player-id"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-slate-300 mb-1"
+                  >
+                    {t.auth.playerIdLabel} <span className="text-[#fde047]">*</span>
+                  </label>
+                  <input
+                    id="auth-player-id"
+                    type="text"
+                    required
+                    maxLength={64}
+                    value={externalPlayerId}
+                    onChange={(e) => setExternalPlayerId(e.target.value)}
+                    placeholder={t.auth.playerIdPlaceholder}
+                    className="w-full min-h-[42px] rounded-xl border border-white/15 bg-[#07080b] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#f5c518] focus:outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    {t.auth.playerIdHint}
+                  </p>
+                </div>
+              )}
+
               <div>
                 <label
                   htmlFor="auth-email"
@@ -268,9 +308,14 @@ export function AuthModal({
 
               <button
                 type="submit"
-                className="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-[#fde047] via-[#f5c518] to-[#eab308] px-4 py-2.5 text-sm font-bold text-[#07080b] hover:brightness-105 cursor-pointer transition-all"
+                disabled={submitting}
+                className="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-[#fde047] via-[#f5c518] to-[#eab308] px-4 py-2.5 text-sm font-bold text-[#07080b] hover:brightness-105 disabled:opacity-60 cursor-pointer disabled:cursor-wait transition-all"
               >
-                {mode === 'login' ? t.auth.loginSubmit : t.auth.signupSubmit}
+                {submitting
+                  ? '...'
+                  : mode === 'login'
+                  ? t.auth.loginSubmit
+                  : t.auth.signupSubmit}
               </button>
             </form>
 
@@ -299,6 +344,7 @@ export function AuthModal({
             <div>
               <span className="font-mono text-[11px] uppercase tracking-widest text-[#fde047]">
                 @{successUser.username} &bull; {successUser.platform}
+                {successPlayerId ? ` • ID: ${successPlayerId}` : ''}
               </span>
               <h3
                 id="auth-modal-title"

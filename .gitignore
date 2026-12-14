@@ -1,6 +1,9 @@
 # Dependencies & build output
 node_modules/
 dist/
+coverage/
+.vite/
+*.tsbuildinfo
 
 # Local secrets & environment variables
 .env
@@ -9,6 +12,12 @@ dist/
 .dev.vars
 !.dev.vars.example
 .wrangler/
+
+# Database exports & local DB binaries
+backups/
+*.db
+*.sqlite
+*.sqlite3
 
 # Logs & OS artifacts
 *.log

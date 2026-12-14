@@ -37,17 +37,6 @@ export interface RoadmapPhase {
   items: string[];
 }
 
-export interface RuleCategory {
-  id: string;
-  label: string;
-  summary: string;
-  rules: {
-    code: string;
-    title: string;
-    detail: string;
-  }[];
-}
-
 export const SITE_CONFIG = {
   brand: {
     name: 'Global Era Roleplay',
@@ -62,6 +51,14 @@ export const SITE_CONFIG = {
     heroCityJpg: '/images/hero-city.jpg',
     trailerMp4: '/videos/global-era-trailer.mp4',
     trailerPoster: '/images/trailer-poster.webp',
+  },
+  studio: {
+    name: 'Bort Studios',
+    tagline: 'Original Game Studio & Publisher',
+    logoPng: '/images/bort-studios-logo.png',
+    logoWebp: '/images/bort-studios-logo.webp',
+    markPng: '/images/bort-studios-mark.png',
+    markWebp: '/images/bort-studios-mark.webp',
   },
   beta: {
     statusLabel: 'BETA TEST — COMING SOON',
@@ -273,106 +270,4 @@ export const SITE_CONFIG = {
       ],
     },
   ] satisfies RoadmapPhase[],
-  ruleCategories: [
-    {
-      id: 'core',
-      label: 'Core Standards',
-      summary: 'Non-negotiable foundations that keep Global Era RP immersive and respectful for everyone.',
-      rules: [
-        {
-          code: 'R-01',
-          title: 'Stay In Character (IC)',
-          detail:
-            'Remain in character throughout active roleplay. Out-of-character (OOC) concerns are handled calmly through staff tickets after a scene concludes.',
-        },
-        {
-          code: 'R-02',
-          title: 'Value of Life (NVL)',
-          detail:
-            'Your character must react realistically to lethal threats, outnumbered situations, and serious injury.',
-        },
-        {
-          code: 'R-03',
-          title: 'Zero Metagaming or Powergaming',
-          detail:
-            'Never use stream chats or external voice calls for in-game advantage, and never force outcomes without realistic counterplay.',
-        },
-      ],
-    },
-    {
-      id: 'conflict',
-      label: 'Conflict & Crime',
-      summary: 'Story-driven escalation rules designed for high tension rather than random chaos.',
-      rules: [
-        {
-          code: 'C-01',
-          title: 'Strict No RDM / VDM',
-          detail:
-            'Random Deathmatch and Vehicle Deathmatch are strictly prohibited. Every hostile action requires clear RP initiation and motive.',
-        },
-        {
-          code: 'C-02',
-          title: 'Meaningful Escalation',
-          detail:
-            'Conflicts should build through dialogue, rivalry, and consequences before turning lethal.',
-        },
-        {
-          code: 'C-03',
-          title: 'New Life Rule (NLR)',
-          detail:
-            'If incapacitated and respawned at hospital without medical revival, your character forgets the immediate events leading to that incident.',
-        },
-      ],
-    },
-    {
-      id: 'departments',
-      label: 'Departments',
-      summary: 'Standards for Global Era Police, Teaching Hospital EMS, and public officials.',
-      rules: [
-        {
-          code: 'D-01',
-          title: 'Operating Integrity',
-          detail:
-            'Whitelisted officers and medics uphold realistic procedures, measured escalation, and professional conduct.',
-        },
-        {
-          code: 'D-02',
-          title: 'Fair Processing & Medical RP',
-          detail:
-            'Arrest processing and medical treatment prioritize player interaction rather than rushing scenes.',
-        },
-        {
-          code: 'D-03',
-          title: 'Command Recruitment',
-          detail:
-            'Department rosters open ahead of Closed Beta inside Discord, prioritizing mentorship and active communication.',
-        },
-      ],
-    },
-    {
-      id: 'creators',
-      label: 'Content Creators',
-      summary: 'Guidelines for Mobile & PC streamers, TikTok editors, and YouTube creators.',
-      rules: [
-        {
-          code: 'S-01',
-          title: 'Zero Stream Sniping',
-          detail:
-            'Using live streams or clips to locate players or gain tactical advantages results in a permanent ban.',
-        },
-        {
-          code: 'S-02',
-          title: 'Platform-Safe Audio & Conduct',
-          detail:
-            'Keep proximity audio clear of copyrighted music during public events and follow community standards.',
-        },
-        {
-          code: 'S-03',
-          title: 'Community Spotlights',
-          detail:
-            'Tag @globalerarp on TikTok and YouTube—standout scenes and showcase edits may be shared on official channels.',
-        },
-      ],
-    },
-  ] satisfies RuleCategory[],
 } as const;

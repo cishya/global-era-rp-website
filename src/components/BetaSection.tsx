@@ -3,7 +3,11 @@ import { SITE_CONFIG } from '../config/site';
 import { useLanguage } from '../context/LanguageContext';
 import { SocialIcon } from './Icons';
 
-export function BetaSection() {
+interface BetaSectionProps {
+  entryTitleOverride?: string;
+}
+
+export function BetaSection({ entryTitleOverride }: BetaSectionProps = {}) {
   const { t } = useLanguage();
   const discord = SITE_CONFIG.socials.find((s) => s.id === 'discord')!;
 
@@ -113,7 +117,7 @@ export function BetaSection() {
                 {t.beta.entryEyebrow}
               </span>
               <h3 className="mt-1 font-display text-2xl sm:text-3xl font-bold uppercase text-white">
-                {t.beta.entryTitle}
+                {entryTitleOverride || t.beta.entryTitle}
               </h3>
             </div>
 

@@ -2,10 +2,15 @@ import { useEffect, useState } from 'react';
 import { Camera, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { SITE_CONFIG, type DevBlogPreview } from '../config/site';
 import { useLanguage } from '../context/LanguageContext';
+import type { PublicDevBlogOverride } from '../lib/api';
 
 type FilterId = 'all' | DevBlogPreview['category'];
 
-export function DevBlogSection() {
+interface DevBlogSectionProps {
+  devBlogOverrides?: Record<string, PublicDevBlogOverride>;
+}
+
+export function DevBlogSection({ devBlogOverrides }: DevBlogSectionProps = {}) {
   const { t } = useLanguage();
   const [filter, setFilter] = useState<FilterId>('all');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -19,12 +24,13 @@ export function DevBlogSection() {
 
   const mergedItems = SITE_CONFIG.devBlogPreviews.map((base) => {
     const localized = t.devBlog.items.find((x) => x.id === base.id);
+    const cms = devBlogOverrides?.[base.id];
     return {
       ...base,
-      tag: localized?.tag ?? base.tag,
+      tag: cms?.tag || localized?.tag || base.tag,
       categoryLabel: localized?.categoryLabel ?? base.categoryLabel,
-      title: localized?.title ?? base.title,
-      caption: localized?.caption ?? base.caption,
+      title: cms?.title || localized?.title || base.title,
+      caption: cms?.caption || localized?.caption || base.caption,
     };
   });
 

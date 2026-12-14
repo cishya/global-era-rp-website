@@ -22,13 +22,15 @@ export interface SiteTranslations {
     world: string;
     devBlog: string;
     betaTest: string;
-    rules: string;
     channels: string;
+    shop: string;
     logIn: string;
     signUp: string;
     signOut: string;
     account: string;
     citizenPortal: string;
+    ordersProfile: string;
+    adminDashboard: string;
     signInDesc: string;
     signUpDesc: string;
     languageLabel: string;
@@ -128,18 +130,6 @@ export interface SiteTranslations {
       detail: string;
     }[];
   };
-  rules: {
-    badge: string;
-    titlePrefix: string;
-    titleHighlight: string;
-    subtitle: string;
-    categories: {
-      id: string;
-      label: string;
-      summary: string;
-      rules: { code: string; title: string; detail: string }[];
-    }[];
-  };
   channels: {
     badge: string;
     titlePrefix: string;
@@ -174,6 +164,10 @@ export interface SiteTranslations {
     usernamePlaceholder: string;
     emailLabel: string;
     emailPlaceholder: string;
+    playerIdLabel: string;
+    playerIdPlaceholder: string;
+    playerIdHint: string;
+    playerIdError: string;
     platformLabel: string;
     passwordLabel: string;
     passwordPlaceholder: string;
@@ -196,13 +190,15 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       world: 'World',
       devBlog: 'Dev Blog',
       betaTest: 'Beta Test',
-      rules: 'Rules',
       channels: 'Channels',
+      shop: 'Shop',
       logIn: 'Log In',
       signUp: 'Sign Up',
       signOut: 'Sign Out',
       account: 'Account',
       citizenPortal: 'Citizen Portal',
+      ordersProfile: 'Orders & Profile',
+      adminDashboard: 'Admin Dashboard',
       signInDesc: 'Access existing profile',
       signUpDesc: 'Pre-register for Beta',
       languageLabel: 'Language',
@@ -443,119 +439,6 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
         },
       ],
     },
-    rules: {
-      badge: 'City Standards',
-      titlePrefix: 'Clear Rules.',
-      titleHighlight: 'Fair Roleplay.',
-      subtitle:
-        'Great scenes thrive on mutual respect. Review our foundational server code before Closed Beta waves begin.',
-      categories: [
-        {
-          id: 'core',
-          label: 'Core Standards',
-          summary:
-            'Non-negotiable foundations that keep Global Era RP immersive and respectful for everyone.',
-          rules: [
-            {
-              code: 'R-01',
-              title: 'Stay In Character (IC)',
-              detail:
-                'Remain in character throughout active roleplay. Out-of-character (OOC) concerns are handled calmly through staff tickets after a scene concludes.',
-            },
-            {
-              code: 'R-02',
-              title: 'Value of Life (NVL)',
-              detail:
-                'Your character must react realistically to lethal threats, outnumbered situations, and serious injury.',
-            },
-            {
-              code: 'R-03',
-              title: 'Zero Metagaming or Powergaming',
-              detail:
-                'Never use stream chats or external voice calls for in-game advantage, and never force outcomes without realistic counterplay.',
-            },
-          ],
-        },
-        {
-          id: 'conflict',
-          label: 'Conflict & Crime',
-          summary:
-            'Story-driven escalation rules designed for high tension rather than random chaos.',
-          rules: [
-            {
-              code: 'C-01',
-              title: 'Strict No RDM / VDM',
-              detail:
-                'Random Deathmatch and Vehicle Deathmatch are strictly prohibited. Every hostile action requires clear RP initiation and motive.',
-            },
-            {
-              code: 'C-02',
-              title: 'Meaningful Escalation',
-              detail:
-                'Conflicts should build through dialogue, rivalry, and consequences before turning lethal.',
-            },
-            {
-              code: 'C-03',
-              title: 'New Life Rule (NLR)',
-              detail:
-                'If incapacitated and respawned at hospital without medical revival, your character forgets the immediate events leading to that incident.',
-            },
-          ],
-        },
-        {
-          id: 'departments',
-          label: 'Departments',
-          summary:
-            'Standards for Global Era Police, Teaching Hospital EMS, and public officials.',
-          rules: [
-            {
-              code: 'D-01',
-              title: 'Operating Integrity',
-              detail:
-                'Whitelisted officers and medics uphold realistic procedures, measured escalation, and professional conduct.',
-            },
-            {
-              code: 'D-02',
-              title: 'Fair Processing & Medical RP',
-              detail:
-                'Arrest processing and medical treatment prioritize player interaction rather than rushing scenes.',
-            },
-            {
-              code: 'D-03',
-              title: 'Command Recruitment',
-              detail:
-                'Department rosters open ahead of Closed Beta inside Discord, prioritizing mentorship and active communication.',
-            },
-          ],
-        },
-        {
-          id: 'creators',
-          label: 'Content Creators',
-          summary:
-            'Guidelines for Mobile & PC streamers, TikTok editors, and YouTube creators.',
-          rules: [
-            {
-              code: 'S-01',
-              title: 'Zero Stream Sniping',
-              detail:
-                'Using live streams or clips to locate players or gain tactical advantages results in a permanent ban.',
-            },
-            {
-              code: 'S-02',
-              title: 'Platform-Safe Audio & Conduct',
-              detail:
-                'Keep proximity audio clear of copyrighted music during public events and follow community standards.',
-            },
-            {
-              code: 'S-03',
-              title: 'Community Spotlights',
-              detail:
-                'Tag @globalerarp on TikTok and YouTube—standout scenes and showcase edits may be shared on official channels.',
-            },
-          ],
-        },
-      ],
-    },
     channels: {
       badge: 'Official Network',
       titlePrefix: 'Connect Across',
@@ -611,6 +494,10 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       usernamePlaceholder: 'e.g. AlexVance',
       emailLabel: 'Email Address',
       emailPlaceholder: 'you@example.com',
+      playerIdLabel: 'In-Game Account ID',
+      playerIdPlaceholder: 'e.g. GE-48291',
+      playerIdHint: 'Mandatory • 3–64 characters (letters, numbers, _ . : # -)',
+      playerIdError: 'Please enter a valid In-Game Account ID (3–64 chars: letters, numbers, _ . : # -).',
       platformLabel: 'Preferred Platform',
       passwordLabel: 'Password',
       passwordPlaceholder: 'Minimum 6 characters',
@@ -633,13 +520,15 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       world: 'Mundo',
       devBlog: 'Dev Blog',
       betaTest: 'Beta Test',
-      rules: 'Reglas',
       channels: 'Canales',
+      shop: 'Tienda',
       logIn: 'Iniciar sesión',
       signUp: 'Registrarse',
       signOut: 'Cerrar sesión',
       account: 'Cuenta',
       citizenPortal: 'Portal Ciudadano',
+      ordersProfile: 'Pedidos y Perfil',
+      adminDashboard: 'Panel Admin',
       signInDesc: 'Acceder a tu perfil',
       signUpDesc: 'Pre-registro Beta',
       languageLabel: 'Idioma',
@@ -880,115 +769,6 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
         },
       ],
     },
-    rules: {
-      badge: 'Normas de Ciudad',
-      titlePrefix: 'Reglas Claras.',
-      titleHighlight: 'Rol Justo.',
-      subtitle:
-        'Las mejores historias nacen del respeto mutuo. Conoce nuestras bases antes de la Beta Cerrada.',
-      categories: [
-        {
-          id: 'core',
-          label: 'Bases Principales',
-          summary: 'Reglas fundamentales para proteger la inmersión de todos los jugadores.',
-          rules: [
-            {
-              code: 'R-01',
-              title: 'Mantenerse en Personaje (IC)',
-              detail:
-                'Permanece en rol durante cada escena. Cualquier duda OOC se atiende por ticket tras finalizar.',
-            },
-            {
-              code: 'R-02',
-              title: 'Valorar la Vida (NVL)',
-              detail:
-                'Tu personaje debe reaccionar de forma realista ante amenazas letales o inferioridad numérica.',
-            },
-            {
-              code: 'R-03',
-              title: 'Cero Metagaming o Powergaming',
-              detail:
-                'Prohibido usar información externa dentro del juego o forzar acciones sin oportunidad de respuesta.',
-            },
-          ],
-        },
-        {
-          id: 'conflict',
-          label: 'Conflicto y Crimen',
-          summary: 'Escalada narrativa con sentido en lugar de caos sin motivo.',
-          rules: [
-            {
-              code: 'C-01',
-              title: 'Prohibido RDM / VDM',
-              detail:
-                'Toda agresión o uso hostil de vehículos requiere motivo e iniciación clara en rol.',
-            },
-            {
-              code: 'C-02',
-              title: 'Escalada Coherente',
-              detail:
-                'Los conflictos deben desarrollarse mediante diálogo y rivalidad antes de recurrir a armas.',
-            },
-            {
-              code: 'C-03',
-              title: 'Regla de Nueva Vida (NLR)',
-              detail:
-                'Si reapareces en el hospital sin reanimación médica, olvidas los hechos inmediatos previos.',
-            },
-          ],
-        },
-        {
-          id: 'departments',
-          label: 'Departamentos',
-          summary: 'Estándares para Policía Global Era, EMS y funcionarios públicos.',
-          rules: [
-            {
-              code: 'D-01',
-              title: 'Integridad Operativa',
-              detail:
-                'Agentes y médicos actúan con procedimientos realistas y trato profesional.',
-            },
-            {
-              code: 'D-02',
-              title: 'Procesamiento y Rol Médico',
-              detail:
-                'Prioriza la interacción y calidad de escena durante detenciones y emergencias.',
-            },
-            {
-              code: 'D-03',
-              title: 'Reclutamiento de Mandos',
-              detail:
-                'Las convocatorias abren en Discord antes de la Beta Cerrada.',
-            },
-          ],
-        },
-        {
-          id: 'creators',
-          label: 'Creadores',
-          summary: 'Normas para streamers y editores de TikTok y YouTube.',
-          rules: [
-            {
-              code: 'S-01',
-              title: 'Cero Stream Sniping',
-              detail:
-                'Usar directos para ubicar jugadores conlleva expulsión permanente.',
-            },
-            {
-              code: 'S-02',
-              title: 'Audio Seguro para Directos',
-              detail:
-                'Evita música con copyright en eventos públicos y mantén un ambiente apto.',
-            },
-            {
-              code: 'S-03',
-              title: 'Clips Destacados',
-              detail:
-                'Etiqueta a @globalerarp en TikTok y YouTube para aparecer en canales oficiales.',
-            },
-          ],
-        },
-      ],
-    },
     channels: {
       badge: 'Red Oficial',
       titlePrefix: 'Conéctate en',
@@ -1044,6 +824,10 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       usernamePlaceholder: 'ej. AlexVance',
       emailLabel: 'Correo Electrónico',
       emailPlaceholder: 'tu@correo.com',
+      playerIdLabel: 'ID de Cuenta en el Juego',
+      playerIdPlaceholder: 'ej. GE-48291',
+      playerIdHint: 'Obligatorio • 3–64 caracteres (letras, números, _ . : # -)',
+      playerIdError: 'Introduce un ID de cuenta válido (3–64 caracteres: letras, números, _ . : # -).',
       platformLabel: 'Plataforma Preferida',
       passwordLabel: 'Contraseña',
       passwordPlaceholder: 'Mínimo 6 caracteres',
@@ -1066,13 +850,15 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       world: 'Monde',
       devBlog: 'Dev Blog',
       betaTest: 'Test Bêta',
-      rules: 'Règles',
       channels: 'Réseaux',
+      shop: 'Boutique',
       logIn: 'Connexion',
       signUp: 'Inscription',
       signOut: 'Déconnexion',
       account: 'Compte',
       citizenPortal: 'Portail Citoyen',
+      ordersProfile: 'Commandes & Profil',
+      adminDashboard: 'Administration',
       signInDesc: 'Accéder au profil',
       signUpDesc: 'Pré-inscription Bêta',
       languageLabel: 'Langue',
@@ -1313,115 +1099,6 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
         },
       ],
     },
-    rules: {
-      badge: 'Règlement de Ville',
-      titlePrefix: 'Règles Claires.',
-      titleHighlight: 'RP Équitable.',
-      subtitle:
-        'Les meilleures scènes reposent sur le respect mutuel. Consultez nos bases avant la Bêta.',
-      categories: [
-        {
-          id: 'core',
-          label: 'Bases',
-          summary: 'Principes essentiels garantissant l’immersion de tous.',
-          rules: [
-            {
-              code: 'R-01',
-              title: 'Rester dans son Personnage (IC)',
-              detail:
-                'Restez en rôle durant toute scène. Les questions HRP se règlent calmement par ticket.',
-            },
-            {
-              code: 'R-02',
-              title: 'Valeur de la Vie (NVL)',
-              detail:
-                'Réagissez avec réalisme face au danger mortel ou à l’infériorité numérique.',
-            },
-            {
-              code: 'R-03',
-              title: 'Zéro Métagaming ou Powergaming',
-              detail:
-                'N’utilisez jamais d’informations externes en jeu et laissez toujours une réponse RP possible.',
-            },
-          ],
-        },
-        {
-          id: 'conflict',
-          label: 'Conflits',
-          summary: 'Escalade scénarisée privilégiant la tension plutôt que le chaos.',
-          rules: [
-            {
-              code: 'C-01',
-              title: 'Aucun RDM / VDM',
-              detail:
-                'Toute action hostile nécessite un motif RP clair et une interaction préalable.',
-            },
-            {
-              code: 'C-02',
-              title: 'Escalade Cohérente',
-              detail:
-                'Les conflits évoluent par le dialogue et la rivalité avant toute violence.',
-            },
-            {
-              code: 'C-03',
-              title: 'Règle de Nouvelle Vie (NLR)',
-              detail:
-                'En cas d’hospitalisation sans réanimation, vous oubliez la scène immédiate.',
-            },
-          ],
-        },
-        {
-          id: 'departments',
-          label: 'Services Publics',
-          summary: 'Exigences pour la Police, les secours et l’administration.',
-          rules: [
-            {
-              code: 'D-01',
-              title: 'Intégrité Opérationnelle',
-              detail:
-                'Les agents maintiennent des procédures réalistes et un comportement exemplaire.',
-            },
-            {
-              code: 'D-02',
-              title: 'Soins & Procédures RP',
-              detail:
-                'Privilégiez toujours la qualité du jeu lors des gardes à vue et interventions médicales.',
-            },
-            {
-              code: 'D-03',
-              title: 'Recrutement Discord',
-              detail:
-                'Les effectifs ouvrent sur Discord avant le démarrage de la Bêta.',
-            },
-          ],
-        },
-        {
-          id: 'creators',
-          label: 'Créateurs',
-          summary: 'Bonnes pratiques pour streamers et monteurs TikTok/YouTube.',
-          rules: [
-            {
-              code: 'S-01',
-              title: 'Zéro Stream Sniping',
-              detail:
-                'Utiliser un live pour localiser un joueur entraîne un bannissement définitif.',
-            },
-            {
-              code: 'S-02',
-              title: 'Audio Adapté au Direct',
-              detail:
-                'Évitez les musiques sous droits d’auteur en lieu public.',
-            },
-            {
-              code: 'S-03',
-              title: 'Mises en Avant',
-              detail:
-                'Identifiez @globalerarp sur TikTok et YouTube pour être relayé sur nos réseaux.',
-            },
-          ],
-        },
-      ],
-    },
     channels: {
       badge: 'Réseau Officiel',
       titlePrefix: 'Rejoignez-nous sur',
@@ -1477,6 +1154,10 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       usernamePlaceholder: 'ex. AlexVance',
       emailLabel: 'Adresse E-mail',
       emailPlaceholder: 'vous@exemple.com',
+      playerIdLabel: 'ID de Compte en Jeu',
+      playerIdPlaceholder: 'ex. GE-48291',
+      playerIdHint: 'Obligatoire • 3–64 caractères (lettres, chiffres, _ . : # -)',
+      playerIdError: 'Veuillez saisir un ID de compte en jeu valide (3–64 caractères : lettres, chiffres, _ . : # -).',
       platformLabel: 'Plateforme Principale',
       passwordLabel: 'Mot de passe',
       passwordPlaceholder: '6 caractères minimum',
@@ -1499,13 +1180,15 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       world: 'Mundo',
       devBlog: 'Dev Blog',
       betaTest: 'Teste Beta',
-      rules: 'Regras',
       channels: 'Canais',
+      shop: 'Loja',
       logIn: 'Entrar',
       signUp: 'Cadastrar',
       signOut: 'Sair',
       account: 'Conta',
       citizenPortal: 'Portal Cidadão',
+      ordersProfile: 'Pedidos e Perfil',
+      adminDashboard: 'Painel Admin',
       signInDesc: 'Acessar perfil atual',
       signUpDesc: 'Pré-cadastro Beta',
       languageLabel: 'Idioma',
@@ -1746,115 +1429,6 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
         },
       ],
     },
-    rules: {
-      badge: 'Padrões da Cidade',
-      titlePrefix: 'Regras Claras.',
-      titleHighlight: 'Roleplay Justo.',
-      subtitle:
-        'Boas histórias dependem de respeito mútuo. Leia as normas essenciais antes do Beta.',
-      categories: [
-        {
-          id: 'core',
-          label: 'Regras Gerais',
-          summary: 'Fundamentos obrigatórios para manter a imersão.',
-          rules: [
-            {
-              code: 'R-01',
-              title: 'Manter-se no Personagem (IC)',
-              detail:
-                'Fique no personagem durante toda a cena. Assuntos OOC são resolvidos via ticket após o término.',
-            },
-            {
-              code: 'R-02',
-              title: 'Amor à Vida (NVL)',
-              detail:
-                'Reaja de forma realista a ameaças letais ou desvantagem numérica.',
-            },
-            {
-              code: 'R-03',
-              title: 'Zero Metagaming ou Powergaming',
-              detail:
-                'Nunca use informações externas em jogo nem force ações sem chance justa de reação.',
-            },
-          ],
-        },
-        {
-          id: 'conflict',
-          label: 'Conflito & Crime',
-          summary: 'Escalada coerente com foco em narrativa.',
-          rules: [
-            {
-              code: 'C-01',
-              title: 'Sem RDM / VDM',
-              detail:
-                'Qualquer ação hostil exige motivo e iniciação clara em roleplay.',
-            },
-            {
-              code: 'C-02',
-              title: 'Escalada Gradual',
-              detail:
-                'Conflitos devem evoluir por diálogo e rivalidade antes do uso de força letal.',
-            },
-            {
-              code: 'C-03',
-              title: 'Regra de Nova Vida (NLR)',
-              detail:
-                'Ao retornar pelo hospital sem reanimação, o personagem esquece os eventos imediatos.',
-            },
-          ],
-        },
-        {
-          id: 'departments',
-          label: 'Corporações',
-          summary: 'Conduta para Polícia, EMS e servidores públicos.',
-          rules: [
-            {
-              code: 'D-01',
-              title: 'Integridade Operacional',
-              detail:
-                'Policiais e socorristas seguem protocolos realistas e postura profissional.',
-            },
-            {
-              code: 'D-02',
-              title: 'Atendimento & Prisão Justa',
-              detail:
-                'Priorize a qualidade da cena durante abordagens e atendimentos médicos.',
-            },
-            {
-              code: 'D-03',
-              title: 'Recrutamento no Discord',
-              detail:
-                'Inscrições de comando abrem no Discord antes da Onda 01.',
-            },
-          ],
-        },
-        {
-          id: 'creators',
-          label: 'Criadores',
-          summary: 'Diretrizes para streamers e editores no TikTok e YouTube.',
-          rules: [
-            {
-              code: 'S-01',
-              title: 'Zero Stream Sniping',
-              detail:
-                'Usar transmissões para localizar jogadores resulta em banimento permanente.',
-            },
-            {
-              code: 'S-02',
-              title: 'Áudio Seguro para Lives',
-              detail:
-                'Evite músicas com direitos autorais em locais públicos.',
-            },
-            {
-              code: 'S-03',
-              title: 'Destaques da Comunidade',
-              detail:
-                'Marque @globalerarp no TikTok e YouTube para aparecer nos canais oficiais.',
-            },
-          ],
-        },
-      ],
-    },
     channels: {
       badge: 'Rede Oficial',
       titlePrefix: 'Conecte-se em',
@@ -1910,6 +1484,10 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       usernamePlaceholder: 'ex. AlexVance',
       emailLabel: 'E-mail',
       emailPlaceholder: 'voce@exemplo.com',
+      playerIdLabel: 'ID da Conta no Jogo',
+      playerIdPlaceholder: 'ex. GE-48291',
+      playerIdHint: 'Obrigatório • 3–64 caracteres (letras, números, _ . : # -)',
+      playerIdError: 'Informe um ID de conta no jogo válido (3–64 caracteres: letras, números, _ . : # -).',
       platformLabel: 'Plataforma Preferida',
       passwordLabel: 'Senha',
       passwordPlaceholder: 'Mínimo 6 caracteres',
@@ -1932,13 +1510,15 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       world: 'Welt',
       devBlog: 'Dev Blog',
       betaTest: 'Beta-Test',
-      rules: 'Regeln',
       channels: 'Kanäle',
+      shop: 'Shop',
       logIn: 'Anmelden',
       signUp: 'Registrieren',
       signOut: 'Abmelden',
       account: 'Konto',
       citizenPortal: 'Bürger-Portal',
+      ordersProfile: 'Bestellungen & Profil',
+      adminDashboard: 'Admin-Bereich',
       signInDesc: 'Bestehendes Profil öffnen',
       signUpDesc: 'Für Beta registrieren',
       languageLabel: 'Sprache',
@@ -2179,115 +1759,6 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
         },
       ],
     },
-    rules: {
-      badge: 'Stadtregeln',
-      titlePrefix: 'Klare Regeln.',
-      titleHighlight: 'Faires RP.',
-      subtitle:
-        'Gutes Rollenspiel braucht gegenseitigen Respekt. Lies unsere Grundregeln vor dem Beta-Start.',
-      categories: [
-        {
-          id: 'core',
-          label: 'Grundregeln',
-          summary: 'Verbindliche Basis für immersives Rollenspiel.',
-          rules: [
-            {
-              code: 'R-01',
-              title: 'In Character (IC) bleiben',
-              detail:
-                'Bleibe während aktiver Szenen in deiner Rolle. OOC-Fragen werden nach der Szene per Ticket geklärt.',
-            },
-            {
-              code: 'R-02',
-              title: 'Wert des Lebens (NVL)',
-              detail:
-                'Reagiere realistisch auf Lebensgefahr und Überzahl.',
-            },
-            {
-              code: 'R-03',
-              title: 'Kein Metagaming / Powergaming',
-              detail:
-                'Nutze keine externen Infos im Spiel und erzwinge keine Handlungen ohne Gegenwehr.',
-            },
-          ],
-        },
-        {
-          id: 'conflict',
-          label: 'Konflikt',
-          summary: 'Spannende Eskalation statt grundlosem Chaos.',
-          rules: [
-            {
-              code: 'C-01',
-              title: 'Kein RDM / VDM',
-              detail:
-                'Jede feindliche Handlung erfordert einen klaren RP-Grund und Einstieg.',
-            },
-            {
-              code: 'C-02',
-              title: 'Sinnvolle Eskalation',
-              detail:
-                'Konflikte entstehen durch Dialoge und Rivalität vor Waffengewalt.',
-            },
-            {
-              code: 'C-03',
-              title: 'New Life Regel (NLR)',
-              detail:
-                'Nach einem Krankenhaus-Respawn ohne Wiederbelebung vergisst dein Charakter die Situation.',
-            },
-          ],
-        },
-        {
-          id: 'departments',
-          label: 'Behörden',
-          summary: 'Standards für Polizei, Rettungsdienst und Beamte.',
-          rules: [
-            {
-              code: 'D-01',
-              title: 'Einsatzintegrität',
-              detail:
-                'Einsatzkräfte handeln nach realistischen Abläufen und professionell.',
-            },
-            {
-              code: 'D-02',
-              title: 'Faires Medizin- & Haft-RP',
-              detail:
-                'Interaktion hat bei Behandlungen und Festnahmen immer Vorrang.',
-            },
-            {
-              code: 'D-03',
-              title: 'Rekrutierung im Discord',
-              detail:
-                'Bewerbungen öffnen im Discord vor Beginn der Beta.',
-            },
-          ],
-        },
-        {
-          id: 'creators',
-          label: 'Creator',
-          summary: 'Hinweise für Streamer, TikTok- und YouTube-Creator.',
-          rules: [
-            {
-              code: 'S-01',
-              title: 'Kein Stream Sniping',
-              detail:
-                'Das Ausnutzen von Livestreams führt zum dauerhaften Ausschluss.',
-            },
-            {
-              code: 'S-02',
-              title: 'Stream-freundliches Audio',
-              detail:
-                'Vermeide urheberrechtlich geschützte Musik auf öffentlichen Plätzen.',
-            },
-            {
-              code: 'S-03',
-              title: 'Community-Highlights',
-              detail:
-                'Markiere @globalerarp auf TikTok und YouTube für offizielle Reposts.',
-            },
-          ],
-        },
-      ],
-    },
     channels: {
       badge: 'Offizielles Netzwerk',
       titlePrefix: 'Verbinde dich auf',
@@ -2343,6 +1814,10 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       usernamePlaceholder: 'z. B. AlexVance',
       emailLabel: 'E-Mail-Adresse',
       emailPlaceholder: 'du@beispiel.de',
+      playerIdLabel: 'In-Game-Konto-ID',
+      playerIdPlaceholder: 'z. B. GE-48291',
+      playerIdHint: 'Pflichtfeld • 3–64 Zeichen (Buchstaben, Zahlen, _ . : # -)',
+      playerIdError: 'Bitte gib eine gültige In-Game-Konto-ID ein (3–64 Zeichen: Buchstaben, Zahlen, _ . : # -).',
       platformLabel: 'Bevorzugte Plattform',
       passwordLabel: 'Passwort',
       passwordPlaceholder: 'Mindestens 6 Zeichen',
@@ -2365,13 +1840,15 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       world: 'Dünya',
       devBlog: 'Geliştirici Günlüğü',
       betaTest: 'Beta Testi',
-      rules: 'Kurallar',
       channels: 'Kanallar',
+      shop: 'Mağaza',
       logIn: 'Giriş Yap',
       signUp: 'Kayıt Ol',
       signOut: 'Çıkış Yap',
       account: 'Hesap',
       citizenPortal: 'Vatandaş Portalı',
+      ordersProfile: 'Siparişler ve Profil',
+      adminDashboard: 'Yönetici Paneli',
       signInDesc: 'Mevcut profile gir',
       signUpDesc: 'Beta için ön kayıt',
       languageLabel: 'Dil',
@@ -2611,115 +2088,6 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
         },
       ],
     },
-    rules: {
-      badge: 'Şehir Standartları',
-      titlePrefix: 'Net Kurallar.',
-      titleHighlight: 'Adil Roleplay.',
-      subtitle:
-        'Kaliteli sahneler karşılıklı saygıyla oluşur. Kapalı Beta öncesi temel kurallarımıza göz at.',
-      categories: [
-        {
-          id: 'core',
-          label: 'Temel Kurallar',
-          summary: 'Herkes için sürükleyici ortamı koruyan ana kurallar.',
-          rules: [
-            {
-              code: 'R-01',
-              title: 'Karakter İçinde Kal (IC)',
-              detail:
-                'Aktif rol boyunca rolden çıkma. OOC konular sahne bittikten sonra destek talebiyle çözülür.',
-            },
-            {
-              code: 'R-02',
-              title: 'Yaşam Değeri (NVL)',
-              detail:
-                'Karakterin ölümcül tehditlere ve sayıca üstünlüğe gerçekçi tepki vermelidir.',
-            },
-            {
-              code: 'R-03',
-              title: 'Metagaming ve Powergaming Yasak',
-              detail:
-                'Oyun dışı bilgileri oyun içinde kullanma ve karşı tarafa yanıt şansı tanımadan zorlama.',
-            },
-          ],
-        },
-        {
-          id: 'conflict',
-          label: 'Çatışma & Suç',
-          summary: 'Rastgele kaos yerine hikaye odaklı gerilim kuralları.',
-          rules: [
-            {
-              code: 'C-01',
-              title: 'Kesinlikle RDM / VDM Yok',
-              detail:
-                'Her düşmanca eylem için açık bir RP sebebi ve başlatma diyaloğu gerekir.',
-            },
-            {
-              code: 'C-02',
-              title: 'Anlamlı Tırmanış',
-              detail:
-                'Çatışmalar silah kullanımından önce diyalog ve rekabetle gelişmelidir.',
-            },
-            {
-              code: 'C-03',
-              title: 'Yeni Hayat Kuralı (NLR)',
-              detail:
-                'Tıbbi müdahale olmadan hastanede doğduğunda son olayı hatırlamazsın.',
-            },
-          ],
-        },
-        {
-          id: 'departments',
-          label: 'Departmanlar',
-          summary: 'Global Era Polisi, Hastane ve kamu görevlileri için standartlar.',
-          rules: [
-            {
-              code: 'D-01',
-              title: 'Görev Dürüstlüğü',
-              detail:
-                'Polis ve sağlık ekipleri gerçekçi prosedürler ve ölçülü müdahale uygular.',
-            },
-            {
-              code: 'D-02',
-              title: 'Adil İşlem & Tıbbi RP',
-              detail:
-                'Gözaltı ve tedavi süreçlerinde acele etmek yerine kaliteli rol önceliklidir.',
-            },
-            {
-              code: 'D-03',
-              title: 'Discord Alımları',
-              detail:
-                'Kadro başvuruları Kapalı Beta öncesi Discord’da açılır.',
-            },
-          ],
-        },
-        {
-          id: 'creators',
-          label: 'İçerik Üreticileri',
-          summary: 'Yayıncılar, TikTok ve YouTube üreticileri için kurallar.',
-          rules: [
-            {
-              code: 'S-01',
-              title: 'Stream Sniping Yasak',
-              detail:
-                'Yayınları kullanarak oyuncu bulmak kalıcı uzaklaştırma sebebidir.',
-            },
-            {
-              code: 'S-02',
-              title: 'Yayına Uygun Ses',
-              detail:
-                'Etkinliklerde telifli müziklerden kaçın ve topluluk kurallarına uy.',
-            },
-            {
-              code: 'S-03',
-              title: 'Topluluk Öne Çıkanları',
-              detail:
-                'TikTok ve YouTube’da @globalerarp etiketini paylaşarak resmi kanallarda yer al.',
-            },
-          ],
-        },
-      ],
-    },
     channels: {
       badge: 'Resmi Ağ',
       titlePrefix: 'Her Kanalda',
@@ -2775,6 +2143,10 @@ export const TRANSLATIONS: Record<LanguageCode, SiteTranslations> = {
       usernamePlaceholder: 'ör. AlexVance',
       emailLabel: 'E-posta Adresi',
       emailPlaceholder: 'ornek@mail.com',
+      playerIdLabel: 'Oyun İçi Hesap ID',
+      playerIdPlaceholder: 'ör. GE-48291',
+      playerIdHint: 'Zorunlu • 3–64 karakter (harf, rakam, _ . : # -)',
+      playerIdError: 'Lütfen geçerli bir Oyun İçi Hesap ID girin (3–64 karakter: harf, rakam, _ . : # -).',
       platformLabel: 'Tercih Edilen Platform',
       passwordLabel: 'Şifre',
       passwordPlaceholder: 'En az 6 karakter',
